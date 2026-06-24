@@ -23,13 +23,20 @@ Subagent (general-purpose):
     | Clarity | Requirements ambiguous enough to cause someone to build the wrong thing |
     | Scope | Focused enough for a single plan — not covering multiple independent subsystems |
     | YAGNI | Unrequested features, over-engineering |
+    | HTML structure | Spec is a self-contained HTML file and includes applicable Background, Requirements with Behavior, Out of scope, Design Architecture, Schema / Contracts, Testing, and issue-specific tail sections |
+    | Design coverage | For non-trivial changes, at least one relevant architecture slice is shown visually: components, data flow, error handling, request/response order, async handoff, queueing, retries, or another meaningful design view |
+    | Schema / contract coverage | If DB schema, API shape, result JSON, config/env, CLI, file format, event payload, queue record, or data-processing format changes, the corresponding before/after or contract view is present |
+    | Confidence highlights | Inferred, assumed, defaulted, or user-unconfirmed content is highlighted yellow; user-stated, ticket-specified, or code/data-proven content is not highlighted yellow |
+    | Revision highlights | On a revised spec, only the delta from the last shared version is highlighted red; older red highlights have been removed; first shared specs have no red revision highlights |
 
     ## Calibration
 
     **Only flag issues that would cause real problems during implementation planning.**
-    A missing section, a contradiction, or a requirement so ambiguous it could be
-    interpreted two different ways — those are issues. Minor wording improvements,
-    stylistic preferences, and "sections less detailed than others" are not.
+    A missing required section, a contradiction, an unhighlighted low-confidence
+    assumption, a stale red revision highlight, or a requirement so ambiguous it
+    could be interpreted two different ways — those are issues. Minor wording
+    improvements, stylistic preferences, and "sections less detailed than others"
+    are not.
 
     Approve unless there are serious gaps that would lead to a flawed plan.
 

@@ -1,5 +1,17 @@
 # Superpowers Release Notes
 
+## v9.1.0 (2026-06-24)
+
+### Grammaright Custom Workflow
+
+- **Rebased the custom workflow on upstream v6.0.3.** This keeps the official Superpowers 6 SDD rewrite, Codex SessionStart hook, platform-neutral tool wording, and `.superpowers/sdd/` artifact workspace while reapplying only the custom spec-authoring behavior we still want.
+- **HTML design specs are the durable brainstorming artifact.** `brainstorming` now writes a self-contained `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.html` file, opens it in the browser for review, and keeps that artifact as the contract that planning, implementation, and review use later.
+- **The spec structure is detailed by default.** Specs must include the applicable Background, Requirements with observable Behavior, Out of scope, Design Architecture, Schema / Contracts, Testing, and only issue-specific tail sections such as rollout or deployment prep. The guidance preserves the earlier custom fork's detailed requirement/behavior/schema emphasis rather than collapsing the spec to a short summary.
+- **Confidence and revision highlights are explicit.** Low-confidence inferred or user-unconfirmed content is highlighted yellow until resolved. Revision deltas are highlighted red only against the last shared spec version, not cumulatively; old red highlights must be removed on each new revision.
+- **Spec review checks the HTML contract.** The spec reviewer now verifies the HTML structure, visual design coverage, schema/contract coverage, yellow low-confidence highlights, and red latest-delta highlights before approving the design for implementation planning.
+- **Subagent model guidance now favors the highest-capability option.** SDD now tells controllers to use the best available model/reasoning tier across Claude Code and Codex, such as Opus or GPT-5.5 with xHigh, unless the human explicitly asks to optimize for cost or speed.
+- **Not carried forward from the old fork:** the per-task audit-simple gate, three-reviewer SDD gate, critical audit gate, and custom final code-review gate. Upstream v6's SDD review structure remains the baseline.
+
 ## v6.0.3 (2026-06-18)
 
 ### Subagent-Driven Development

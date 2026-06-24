@@ -26,7 +26,7 @@ You MUST create a task for each of these items and complete them in order:
 3. **Ask clarifying questions** — one at a time, understand purpose/constraints/success criteria
 4. **Propose 2-3 approaches** — with trade-offs and your recommendation
 5. **Present design** — in sections scaled to their complexity, get user approval after each section
-6. **Write design doc** — save to `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md` and commit
+6. **Write design doc** — save as a self-contained HTML file to `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.html`, open it in the browser, and commit
 7. **Spec self-review** — quick inline check for placeholders, contradictions, ambiguity, scope (see below)
 8. **User reviews written spec** — ask user to review the spec file before proceeding
 9. **Transition to implementation** — invoke writing-plans skill to create implementation plan
@@ -83,7 +83,17 @@ digraph brainstorming {
 - Once you believe you understand what you're building, present the design
 - Scale each section to its complexity: a few sentences if straightforward, up to 200-300 words if nuanced
 - Ask after each section whether it looks right so far
-- Cover: architecture, components, data flow, error handling, testing
+- Cover the spec content, scaled to the task's complexity. Do not compress this into a thin summary; the written spec is the durable contract that later planning, implementation, and review will use.
+  - **Background** — why this change exists and what current behavior, gap, user pain, or system limitation it addresses. Keep it factual: what is true today, what is missing, and why the change matters now.
+  - **Requirements** — what must be true when the work is done. Group requirements into clear subsections. Each requirement must include the user-observable or system-observable **Behavior**: step-by-step what the user, client, daemon, API consumer, or downstream system experiences. Include edge cases only when they are real; omit an edge-case block instead of inventing placeholders. When edge cases matter, tag them briefly so planning and review can refer to them later (for example, *empty-title*, *network-fail*, *missing-token*).
+  - **Out of scope** — a separate section between Requirements and Design Architecture. State what this explicitly does not change, including tempting adjacent fixes or later phases. Do not hide scope boundaries inside individual requirements.
+  - **Design Architecture** — required for non-trivial changes: anything touching multiple components, introducing new boundaries, changing data flow, changing async/timing behavior, or creating a non-obvious dependency. Show the architecture visually using HTML: inline SVG, boxes-and-arrows, sequence diagrams, styled tables, or another single-file visual. The diagram must make clear which existing parts change, which parts are new, and which parts stay unchanged when that context matters. Use a sequence diagram when timing, request/response order, streaming, queueing, retries, or async handoff is essential; do not force one otherwise. Put detailed bullets behind `<details><summary>...</summary>...</details>` toggles so the top-level design stays scannable.
+  - **Schema / Contracts** — required whenever a schema, interface, or external contract moves. Cover DB schema, API request/response shapes and status codes, result JSON, config/env vars, CLI flags, file formats, event payloads, queue records, or data processing input/output. Show before→after when useful. If there is no contract change and that fact matters, say it briefly.
+  - **Testing** — what must be verified: user-visible behavior, system behavior, important edge cases, regression risk, and any manual/runtime checks. Write the WHAT, not a step-by-step HOW, unless an exact verification condition is part of the requirement.
+  - **Tail sections only when they fit** — add prerequisites, deployment prep, rollout/operational checks, migration notes, changed-file summary, or manual follow-up only when the issue actually needs them. Do not add generic "supporting work" or speculative follow-up sections.
+- **Low-confidence content uses yellow highlight.** Anything the user explicitly stated, the issue/ticket specified, or the existing code/data directly proves is high-confidence and should render normally. Anything you inferred, assumed, chose as a default, or filled in because the user/spec/code did not pin it down is low-confidence. Wrap low-confidence text in `<span style="background:#FCE8A6; color:#5A4A00;">...</span>` so the reviewer can check it first. Apply yellow from the first shared spec. Re-evaluate on every revision: once the user confirms it or a later source pins it down, remove the yellow highlight. If unsure whether something was agreed, treat it as low-confidence and highlight it.
+- **Revision delta uses red highlight.** The first shared spec has no red revision highlights. On every later update to an already-shared spec, first remove the previous round's red highlights, then wrap only the text changed or added relative to the last shared version in `<span style="background:#F7C1C1; color:#501313;">...</span>`. Red is the previous-version delta only; it is not cumulative. Yellow and red are independent confidence/revision axes: if content is both changed this round and low-confidence, use red for this round, then let it fall back to yellow on the next revision if it remains unresolved.
+- No strict visual template — fit the markup to the spec content. The required sections and highlighting rules above are mandatory where their conditions apply; the exact HTML structure is flexible.
 - Be ready to go back and clarify if something doesn't make sense
 
 **Design for isolation and clarity:**
@@ -103,8 +113,12 @@ digraph brainstorming {
 
 **Documentation:**
 
-- Write the validated design (spec) to `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`
+- Write the validated design (spec) as a single self-contained HTML file at `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.html`
   - (User preferences for spec location override this default)
+  - Use semantic HTML with minimal inline CSS for readability: sectioned headings, lists, tables, diagrams, and collapsible detail blocks where they improve scanning.
+  - Do not depend on external files, CDNs, or a build step. JS-based diagrams are allowed only if the artifact remains a single standalone HTML file.
+  - If revising a previously shared spec, compare against that last shared version and apply red highlights only to this revision's delta.
+  - After writing, open the file in the user's default browser (`open <path>` on macOS, `xdg-open <path>` on Linux) so the user can review it visually.
 - Use elements-of-style:writing-clearly-and-concisely skill if available
 - Commit the design document to git
 
@@ -115,13 +129,16 @@ After writing the spec document, look at it with fresh eyes:
 2. **Internal consistency:** Do any sections contradict each other? Does the architecture match the feature descriptions?
 3. **Scope check:** Is this focused enough for a single implementation plan, or does it need decomposition?
 4. **Ambiguity check:** Could any requirement be interpreted two different ways? If so, pick one and make it explicit.
+5. **HTML structure check:** Does the document include the applicable Background, Requirements with Behavior, Out of scope, Design Architecture, Schema / Contracts, Testing, and issue-specific tail sections?
+6. **Confidence highlight check:** Are all inferred or user-unconfirmed assumptions yellow? Did resolved assumptions have yellow removed?
+7. **Revision highlight check:** On a revised spec, is red used only for the delta from the last shared version, with all older red highlights removed?
 
 Fix any issues inline. No need to re-review — just fix and move on.
 
 **User Review Gate:**
 After the spec review loop passes, ask the user to review the written spec before proceeding:
 
-> "Spec written and committed to `<path>`. Please review it and let me know if you want to make any changes before we start writing out the implementation plan."
+> "Spec written and committed to `<path>`, and opened in your browser. Please review it and let me know if you want to make any changes before we start writing out the implementation plan."
 
 Wait for the user's response. If they request changes, make them and re-run the spec review loop. Only proceed once the user approves.
 
