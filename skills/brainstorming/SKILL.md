@@ -77,6 +77,7 @@ digraph brainstorming {
 - Propose 2-3 different approaches with trade-offs
 - Present options conversationally with your recommendation and reasoning
 - Lead with your recommended option and explain why
+- Surface material decisions before writing the spec. A material decision is any choice that changes approval, scope, UX/policy, security, data contracts, runtime behavior, operational risk, or done-criteria. Ask with concrete options, trade-offs, and your recommendation; do not bury unresolved choices in the written spec. The conversation is decision-first; the spec is decision-checkpoint-first.
 
 **Presenting the design:**
 
@@ -84,8 +85,9 @@ digraph brainstorming {
 - Scale each section to its complexity: a few sentences if straightforward, up to 200-300 words if nuanced
 - Ask after each section whether it looks right so far
 - Cover the spec content, scaled to the task's complexity. Do not compress this into a thin summary; the written spec is the durable contract that later planning, implementation, and review will use.
+  - **Decision checkpoint** — short bullets at the top for **Agreed direction**, **User-confirmed constraints**, **Still unconfirmed**, and **Stop if**. This is where the user quickly verifies what was decided and what would block approval. If a still-unconfirmed choice would materially change the design, ask in conversation before writing or revising the spec.
   - **Background** — why this change exists and what current behavior, gap, user pain, or system limitation it addresses. Keep it factual: what is true today, what is missing, and why the change matters now.
-  - **Requirements** — what must be true when the work is done. Group requirements into clear subsections. Each requirement must include the user-observable or system-observable **Behavior**: step-by-step what the user, client, daemon, API consumer, or downstream system experiences. Include edge cases only when they are real; omit an edge-case block instead of inventing placeholders. When edge cases matter, tag them briefly so planning and review can refer to them later (for example, *empty-title*, *network-fail*, *missing-token*).
+  - **Requirements** — what must be true when the work is done. Group requirements by actor, not by component, helper, endpoint, or internal label. Actors include people and systems: user, reviewer agent, daemon, API consumer, downstream service. Each requirement must show who experiences it, when, the observable **Behavior**, and the guarantee that must hold. Put implementation details in Design Architecture or Schema / Contracts instead. Include edge cases only when they are real; omit an edge-case block instead of inventing placeholders. When edge cases matter, tag them briefly so planning and review can refer to them later (for example, *empty-title*, *network-fail*, *missing-token*).
   - **Out of scope** — a separate section between Requirements and Design Architecture. State what this explicitly does not change, including tempting adjacent fixes or later phases. Do not hide scope boundaries inside individual requirements.
   - **Design Architecture** — required for non-trivial changes: anything touching multiple components, introducing new boundaries, changing data flow, changing async/timing behavior, or creating a non-obvious dependency. Show the architecture visually using HTML: inline SVG, boxes-and-arrows, sequence diagrams, styled tables, or another single-file visual. The diagram must make clear which existing parts change, which parts are new, and which parts stay unchanged when that context matters. Use a sequence diagram when timing, request/response order, streaming, queueing, retries, or async handoff is essential; do not force one otherwise. Put detailed bullets behind `<details><summary>...</summary>...</details>` toggles so the top-level design stays scannable.
   - **Schema / Contracts** — required whenever a schema, interface, or external contract moves. Cover DB schema, API request/response shapes and status codes, result JSON, config/env vars, CLI flags, file formats, event payloads, queue records, or data processing input/output. Show before→after when useful. If there is no contract change and that fact matters, say it briefly.
@@ -130,7 +132,7 @@ After writing the spec document, look at it with fresh eyes:
 2. **Internal consistency:** Do any sections contradict each other? Does the architecture match the feature descriptions?
 3. **Scope check:** Is this focused enough for a single implementation plan, or does it need decomposition?
 4. **Ambiguity check:** Could any requirement be interpreted two different ways? If so, pick one and make it explicit.
-5. **HTML structure check:** Does the document include the applicable Background, Requirements with Behavior, Out of scope, Design Architecture, Schema / Contracts, Testing, and issue-specific tail sections?
+5. **HTML structure check:** Does the document include the applicable Decision checkpoint, Background, actor-centered Requirements with Behavior, Out of scope, Design Architecture, Schema / Contracts, Testing, and issue-specific tail sections?
 6. **Confidence highlight check:** Are all inferred or user-unconfirmed assumptions yellow? Did resolved assumptions have yellow removed?
 7. **Revision highlight check:** On a revised spec, is red used only for the delta from the last shared version, with all older red highlights removed?
 
